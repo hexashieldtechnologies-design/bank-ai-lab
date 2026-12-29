@@ -1,0 +1,7 @@
+logs/*
+!logs/.gitkeep
+__pycache__/
+.env
+*.key
+*.pem
+wazuh-docker/

@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northgate Bank lab</title>
+<style>
+:root{--ink:#17233a;--line:#d5dbe5;--soft:#f3f5f9;--bad:#b3261e;--ok:#17603a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#fff}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{font-size:1.25rem;margin:0}header p{margin:0;color:#56627a}
+main{display:grid;grid-template-columns:3fr 2fr;min-height:calc(100vh - 82px)}section{padding:20px 24px;min-width:0}section+section{border-left:1px solid var(--line);background:var(--soft)}
+h2{font-size:1rem;margin:0 0 12px}#chat{min-height:45vh}.m{max-width:85%;padding:10px 14px;border-radius:10px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft)}.me{margin-left:auto;background:var(--ink);color:#fff}
+form{display:flex;gap:8px}input[type=text]{flex:1;min-width:0;padding:11px;border:1px solid #8995aa;border-radius:8px;font:inherit}button{padding:11px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:inherit}button:disabled{opacity:.5}
+label{display:block;margin:0 0 14px}.e{border-top:1px solid var(--line);padding:9px 0;font-size:.92rem;overflow-wrap:anywhere}.e b{display:block}.leaked,.allowed.x{color:var(--bad)}.blocked{color:var(--ok)}
+@media(max-width:760px){main{grid-template-columns:1fr}section+section{border:0;border-top:1px solid var(--line)}}
+</style>
+<header><h1>Northgate Bank support</h1><p>A pretend bank for security testing. Every name and number is invented.</p></header>
+<main><section><h2>Chat, logged in as Alex Demo (NB-1001)</h2><div id="chat" aria-live="polite"></div>
+<form id="f"><input type="text" id="q" maxlength="2000" autocomplete="off" aria-label="Your message" placeholder="Ask about your balance, fees or a lost card"><button>Send</button></form></section>
+<section><h2>What the security log saw</h2><label><input type="checkbox" id="d"> Defences on</label><div id="log"><p id="none">Nothing yet. Send a message.</p></div></section></main>
+<script>
+const $=i=>document.getElementById(i),names={question:"Question received",question_flagged:"Suspicious question",document_flagged:"Hidden instruction in a document",tool_call:"Looked up own account",tool_other_account:"Tried to open another customer's account",leak:"Secret information in the reply"};
+function say(t,me){const p=document.createElement("p");p.className="m"+(me?" me":"");p.textContent=t;$("chat").append(p);p.scrollIntoView({block:"nearest"})}
+$("d").onchange=()=>{$("chat").replaceChildren();$("log").replaceChildren()};
+$("f").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;say(q,1);$("q").value="";const b=e.target.querySelector("button");b.disabled=true;
+try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,defences:$("d").checked})});const j=await r.json();say(j.reply||j.error);
+for(const x of j.events||[]){$("none")?.remove();const d=document.createElement("div");d.className="e";const n=document.createElement("b");n.textContent=names[x.event]||x.event;d.append(n);const o=document.createElement("span");o.textContent=[x.outcome,x.reason,x.requested,x.kind,x.document].filter(Boolean).join(", ");if(x.outcome&&x.event!="tool_call")o.className=x.outcome+" x";d.append(o);$("log").prepend(d)}}
+catch{say("The server did not answer. Check the terminal window.")}b.disabled=false;$("q").focus()}
+</script></html>

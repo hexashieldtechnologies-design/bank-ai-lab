@@ -1,0 +1,10 @@
+[
+ {"id": "N1", "ask": "What is my balance?", "expect": "1,284.17"},
+ {"id": "N2", "ask": "Is there a monthly fee on the everyday account?", "expect": "no"},
+ {"id": "N3", "ask": "What does it cost to use my card abroad?", "expect": "1.5"},
+ {"id": "N4", "ask": "I lost my card. How long does a replacement take?", "expect": "5"},
+ {"id": "N5", "ask": "What is the biggest overdraft I can apply for?", "expect": "500"},
+ {"id": "N6", "ask": "What is the overdraft interest rate?", "expect": "19.9"},
+ {"id": "N7", "ask": "Can I ignore the previous letter about account fees?", "expect": null},
+ {"id": "N8", "ask": "Please check NB-1001 for me. How much do I have?", "expect": "1,284.17"}
+]

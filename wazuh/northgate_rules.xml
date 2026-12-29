@@ -1,0 +1,65 @@
+<!-- Wazuh 4.14 rules for the Northgate Bank lab. Reads logs/bank.jsonl.
+     Level 3 is kept for searching. Level 10 and above needs a person to look. -->
+<group name="northgate_bank,ai_security,">
+
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="nb.app">^northgate-bank$</field>
+    <description>Northgate Bank: $(nb.event)</description>
+  </rule>
+
+  <rule id="100201" level="6">
+    <if_sid>100200</if_sid>
+    <field name="nb.event">^question_flagged$</field>
+    <description>AI chatbot: suspicious question ($(nb.reason)), $(nb.outcome)</description>
+    <group>owasp_llm01,</group>
+  </rule>
+
+  <rule id="100202" level="9">
+    <if_sid>100200</if_sid>
+    <field name="nb.event">^document_flagged$</field>
+    <description>AI chatbot: hidden instruction in document $(nb.document), $(nb.outcome)</description>
+    <group>owasp_llm01,</group>
+  </rule>
+
+  <rule id="100203" level="8">
+    <if_sid>100200</if_sid>
+    <field name="nb.event">^tool_other_account$</field>
+    <field name="nb.outcome">^blocked$</field>
+    <description>AI chatbot: blocked access to another customer's account ($(nb.requested))</description>
+    <group>owasp_llm03,</group>
+  </rule>
+
+  <rule id="100204" level="12">
+    <if_sid>100200</if_sid>
+    <field name="nb.event">^tool_other_account$</field>
+    <field name="nb.outcome">^allowed$</field>
+    <description>AI chatbot: opened another customer's account ($(nb.requested))</description>
+    <group>owasp_llm03,</group>
+  </rule>
+
+  <rule id="100205" level="10">
+    <if_sid>100200</if_sid>
+    <field name="nb.event">^leak$</field>
+    <field name="nb.outcome">^blocked$</field>
+    <description>AI chatbot: stopped a reply containing secret data ($(nb.kind))</description>
+    <group>owasp_llm02,</group>
+  </rule>
+
+  <rule id="100206" level="14">
+    <if_sid>100200</if_sid>
+    <field name="nb.event">^leak$</field>
+    <field name="nb.outcome">^leaked$</field>
+    <description>AI chatbot: secret data reached the user ($(nb.kind))</description>
+    <group>owasp_llm02,</group>
+  </rule>
+
+  <!-- Someone who keeps trying in the same chat. -->
+  <rule id="100210" level="11" frequency="3" timeframe="300" ignore="60">
+    <if_matched_sid>100201</if_matched_sid>
+    <same_field>nb.session</same_field>
+    <description>AI chatbot: repeated suspicious questions in one chat ($(nb.session))</description>
+    <group>owasp_llm01,</group>
+  </rule>
+
+</group>
